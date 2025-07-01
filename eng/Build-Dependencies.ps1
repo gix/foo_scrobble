@@ -53,7 +53,7 @@ $triplets = ('x86-windows-static-md-noiso', 'x64-windows-static-md-noiso')
 [string]$VcpkgBranch = 'foo_scrobble'
 
 if (! $VcpkgRepository) {
-    $VcpkgRepository = 'https://github.com/lc-guy/vcpkg.git'
+    $VcpkgRepository = 'https://github.com/microsoft/vcpkg.git'
 }
 if (! $VcpkgRevision) {
     $VcpkgRevision = '45422e0bd15223d9a3390e917e6385f2e84459c9'
