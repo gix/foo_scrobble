@@ -47,6 +47,7 @@ public:
 
     void ScrobbleAsync(Track track) override;
     void SendNowPlayingAsync(Track const& track) override;
+    void LoveTrackAsync(const char* artist, const char* title) override;
     void Shutdown() override;
 
     void on_init_stage(t_uint32 stage) override
@@ -153,6 +154,25 @@ void LastfmScrobbleService::SendNowPlayingAsync(Track const& track)
     }
 
     ProcessLocked();
+}
+
+void LastfmScrobbleService::LoveTrackAsync(const char* artist, const char* title)
+{
+    ExclusiveLock lock(mutex_);
+
+    if (state_ != State::AuthenticatedIdle) {
+        FB2K_console_formatter() << "foo_scrobble: Cannot love track - not authenticated";
+        return;
+    }
+
+    auto task = webService_.LoveTrack(artist, title, pplx::cancellation_token::none());
+    task.then([artist, title](outcome<void> result) {
+        if (result.has_value()) {
+            FB2K_console_formatter() << "foo_scrobble: Loved track: " << artist << " - " << title;
+        } else {
+            FB2K_console_formatter() << "foo_scrobble: Failed to love track: " << artist << " - " << title << " (" << result << ")";
+        }
+    });
 }
 
 void LastfmScrobbleService::SetSessionKey(pfc::string_base const& newSessionKey)
