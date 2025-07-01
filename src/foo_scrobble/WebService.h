@@ -3,8 +3,13 @@
 #include "OutcomeCompat.h"
 #include "fb2ksdk.h"
 
+#include <cstdint>
+#include <cstring>
 #include <map>
+#include <string>
+#include <string_view>
 #include <system_error>
+#include <type_traits>
 
 #include <cpprest/http_client.h>
 
@@ -177,6 +182,9 @@ public:
                                              pplx::cancellation_token cancellationToken);
 
     pplx::task<outcome<void>> Scrobble(Track const& track,
+                                       pplx::cancellation_token cancellationToken);
+
+    pplx::task<outcome<void>> LoveTrack(std::string_view artist, std::string_view track,
                                        pplx::cancellation_token cancellationToken);
 
     class MapIndex

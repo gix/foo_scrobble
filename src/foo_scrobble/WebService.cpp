@@ -302,6 +302,26 @@ pplx::task<outcome<void>> WebService::Scrobble(Track const& track,
     co_return success();
 }
 
+pplx::task<outcome<void>> WebService::LoveTrack(std::string_view artist, std::string_view track,
+                                               pplx::cancellation_token cancellationToken)
+{
+    auto params = NewAuthedParams("track.love");
+    params["artist"sv] = artist;
+    params["track"sv] = track;
+    SignRequestParams(params);
+
+    try {
+        web::http::http_response response = co_await Post(params, cancellationToken);
+        web::json::value msg = co_await response.extract_json();
+        if (!IsSuccess(response))
+            co_return ExtractError(msg);
+
+        co_return success();
+    } catch (...) {
+        co_return std::current_exception();
+    }
+}
+
 bool WebService::MapIndex::operator<(MapIndex const& other) const noexcept
 {
     return Compare(name_, length_, other.name_, other.length_) < 0;
